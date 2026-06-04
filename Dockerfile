@@ -19,7 +19,7 @@ COPY data/stores.json data/store_1_layout.json data/store_2_layout.json ./data/
 COPY data/pos_transactions.csv ./data/
 COPY data/seed_events_store1.jsonl data/seed_events_store2.jsonl ./data/
 COPY data/store_1_identity_map.jsonl data/store_2_identity_map.jsonl ./data/
-COPY pyproject.toml ./
+COPY pyproject.toml docker-entrypoint.sh ./
 
 EXPOSE 8000
 
@@ -27,4 +27,7 @@ EXPOSE 8000
 HEALTHCHECK --interval=5s --timeout=4s --start-period=20s --retries=10 \
     CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/health').status==200 else 1)"
 
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]
+# Entrypoint seeds-then-serves on single-container hosts (Render etc.) and binds
+# $PORT. Under docker-compose the loader seeds instead (api sets SEED_ON_START=0).
+# Kept as CMD (not ENTRYPOINT) so the compose `loader` can still override it.
+CMD ["sh", "docker-entrypoint.sh"]

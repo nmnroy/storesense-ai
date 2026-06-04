@@ -17,7 +17,7 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U store -d store_intel"]
+      test: [ "CMD-SHELL", "pg_isready -U store -d store_intel" ]
       interval: 3s
       timeout: 3s
       retries: 20
@@ -28,6 +28,7 @@ services:
       DATABASE_URL: postgresql+asyncpg://store:store@db:5432/store_intel
       TODAY_ANCHOR: latest_event
       LOG_LEVEL: INFO
+      SEED_ON_START: "0" # the dedicated `loader` service seeds; api just serves
     depends_on:
       db: { condition: service_healthy }
     ports:
@@ -42,7 +43,7 @@ services:
       API_URL: http://api:8000
     depends_on:
       api: { condition: service_healthy }
-    command: ["python", "scripts/seed.py", "--api", "http://api:8000"]
+    command: [ "python", "scripts/seed.py", "--api", "http://api:8000" ]
     restart: "no"
 
 volumes:
