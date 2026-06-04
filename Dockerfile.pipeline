@@ -1,0 +1,27 @@
+# ── Detection pipeline image — heavy CV stack (torch, opencv, easyocr) ────────
+# NOT part of `docker compose up`. Build/run this only to (re)generate events
+# from the raw clips:
+#   docker build -f Dockerfile.pipeline -t store-intel-pipeline .
+#   docker run --rm -v "$PWD/data:/app/data" \
+#       -v "/path/to/CCTV Footage:/clips" store-intel-pipeline \
+#       python -m pipeline.run --clips-dir /clips --out data/events.jsonl
+FROM python:3.11-slim
+
+ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
+WORKDIR /app
+
+# OpenCV / video runtime libs
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libgl1 libglib2.0-0 ffmpeg && rm -rf /var/lib/apt/lists/*
+
+COPY pipeline/requirements.txt ./pipeline/requirements.txt
+RUN pip install --no-cache-dir -r pipeline/requirements.txt
+
+COPY pipeline/ ./pipeline/
+COPY app/ ./app/
+COPY data/stores.json data/store_1_layout.json data/store_2_layout.json ./data/
+
+# Process both stores; mount the footage at /clips/Store\ 1 and /clips/Store\ 2.
+#   docker run --rm -v "$PWD/data:/app/data" -v "$PWD/../resources:/app/../resources" \
+#     store-intel-pipeline python -m pipeline.run --store-code all
+CMD ["python", "-m", "pipeline.run", "--help"]

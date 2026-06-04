@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>StoreSense AI Dashboard</title>
+<style>
+  :root{--bg:#0e1117;--card:#161b22;--card2:#1b222c;--line:#222a35;--ink:#e6edf3;
+        --mut:#8b949e;--accent:#7c5cff;--accent2:#9d8bff;--good:#2ea043;
+        --warn:#d29922;--crit:#f85149;--info:#58a6ff;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  header{display:flex;align-items:center;gap:16px;padding:18px 32px;
+    border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(14,17,23,.95);
+    backdrop-filter:blur(8px);z-index:5}
+  header h1{font-size:18px;margin:0;font-weight:700;letter-spacing:.2px}
+  header .tag{font-size:10px;font-weight:700;color:var(--accent2);border:1px solid var(--line);
+    padding:2px 7px;border-radius:6px;text-transform:uppercase;letter-spacing:.08em}
+  select{background:var(--card2);color:var(--ink);border:1px solid var(--line);
+    border-radius:8px;padding:6px 12px;font-size:13px;font-weight:500;cursor:pointer;outline:none;transition:border-color 0.2s}
+  select:focus{border-color:var(--accent)}
+  .live{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--mut);font-size:12px}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--good);
+    box-shadow:0 0 0 0 rgba(46,160,67,.6);animation:pulse 1.6s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(46,160,67,.6)}70%{box-shadow:0 0 0 8px rgba(46,160,67,0)}100%{box-shadow:0 0 0 0 rgba(46,160,67,0)}}
+  .wrap{padding:24px 32px;max-width:1400px;margin:0 auto}
+  .grid{display:grid;gap:18px}
+  .kpis{grid-template-columns:repeat(auto-fit,minmax(168px,1fr))}
+  .r3{grid-template-columns:1.25fr 1fr 1fr} .r2{grid-template-columns:1.5fr 1fr}
+  .r3b{grid-template-columns:1fr 1fr 1fr;align-items:start} .mt{margin-top:18px}
+  @media(max-width:980px){.r3,.r2,.r3b{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid rgba(255,255,255,0.08);border-radius:12px;
+    padding:16px;box-shadow:0 4px 20px rgba(0,0,0,0.15);animation:fade .4s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .card h2{font-size:11px;letter-spacing:0.15em;text-transform:uppercase;color:var(--mut);
+    margin:0 0 16px;display:flex;align-items:center;gap:8px;font-weight:600}
+  .card h2 .pill{margin-left:auto;font-size:9px;font-weight:700;padding:2px 6px;border-radius:5px;
+    background:#1f2937;color:var(--mut);letter-spacing:.04em}
+  .kpi .v{font-size:32px;font-weight:700;line-height:1.1;color:var(--ink)}
+  .kpi .l{color:var(--mut);font-size:12.5px;margin-top:4px;font-weight:500}
+  .kpi .sub{color:var(--mut);font-size:11px;margin-top:8px}
+  /* exec summary */
+  .exec{background:linear-gradient(120deg,#16203a,#161b22 60%);border:1px solid rgba(255,255,255,0.08)}
+  .exec .row{display:flex;flex-wrap:wrap;gap:28px;margin-bottom:16px}
+  .exec .s{min-width:96px}
+  .exec .s .n{font-size:28px;font-weight:800;color:var(--accent2)}
+  .exec .s .k{font-size:11px;color:var(--mut);text-transform:uppercase;font-weight:600;letter-spacing:0.04em;margin-top:4px}
+  .exec .line{font-size:13px;color:#cdd6e0;border-top:1px solid var(--line);padding-top:14px;line-height:1.5}
+  .exec .line b{color:var(--ink)}
+  /* funnel */
+  .stage{display:grid;grid-template-columns:118px 1fr 56px;gap:10px;align-items:center;margin-bottom:12px}
+  .stage .name{color:var(--mut);font-size:12px}
+  .bar{height:28px;border-radius:6px;background:linear-gradient(90deg,var(--accent),var(--accent2));
+    display:flex;align-items:center;padding:0 10px;color:#fff;font-size:12px;font-weight:600;
+    transition:width .5s ease;white-space:nowrap}
+  .drop{color:var(--crit);font-size:11px;text-align:right}
+  /* stat tiles */
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .tile{background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:12px 14px}
+  .tile .n{font-size:20px;font-weight:700} .tile .k{font-size:11px;color:var(--mut);margin-top:4px}
+  .na{color:var(--mut);font-size:11px;font-style:italic}
+  /* heatmap */
+  .heat{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:9px}
+  .zone{border-radius:10px;padding:12px;border:1px solid rgba(255,255,255,.06);transition:transform .15s}
+  .zone:hover{transform:translateY(-2px)}
+  .zone .z{font-weight:650;font-size:13px} .zone .d{color:#e8eef6;opacity:.85;font-size:11px;margin-top:5px}
+  .hot-badge{background:var(--crit);color:#fff;margin-left:6px;padding:1px 4px;font-size:8px;border-radius:4px;vertical-align:middle;display:inline-block;font-weight:700}
+  .legend{display:flex;gap:6px;align-items:center;font-size:10px;color:var(--mut);margin-top:10px}
+  .legend i{width:46px;height:8px;border-radius:3px;display:inline-block;
+    background:linear-gradient(90deg,hsl(120 65% 30%),hsl(60 65% 35%),hsl(20 70% 42%),hsl(0 70% 45%))}
+  /* opportunity / list rows */
+  .orow{display:grid;grid-template-columns:1fr auto;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .orow:last-child{border:0} .orow .z{font-weight:600;font-size:12px}
+  .orow .d{color:var(--mut);font-size:11px;margin-top:3px} .badge{font-size:9px;font-weight:700;padding:3px 7px;
+    border-radius:5px;background:#3a2f10;color:var(--warn);white-space:nowrap;align-self:center}
+  /* event stream */
+  .stream{max-height:280px;overflow-y:auto;font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;position:relative}
+  .stream-header{position:sticky;top:0;background:var(--card);display:flex;gap:10px;padding:6px 0;border-bottom:2px solid var(--line);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:0.05em;color:var(--mut);z-index:2}
+  .stream-header .ts-col{width:75px;flex-shrink:0}
+  .stream-header .lb-col{flex:1}
+  .stream-header .cam-col{width:85px;flex-shrink:0;text-align:right}
+  .ev{display:flex;gap:10px;padding:5px 0;border-bottom:1px solid #1a212b;align-items:center}
+  .ev .ts-val{width:75px;flex-shrink:0;color:var(--mut)}
+  .ev .lb-val{flex:1}
+  .ev .cam-val{width:85px;flex-shrink:0;color:var(--mut);text-align:right}
+  .ev.GOOD .lb-val{color:var(--good)} .ev.WARN .lb-val{color:var(--warn)} .ev.INFO .lb-val{color:var(--ink)}
+  /* health / cameras */
+  .hl{display:flex;align-items:center;gap:10px;padding:10px 0;font-size:12.5px;border-bottom:1px solid #1a212b}
+  .hl:last-child{border:0} .sdot{width:9px;height:9px;border-radius:50%;display:inline-block}
+  .s-ONLINE,.s-HEALTHY,.s-up{background:var(--good);box-shadow:0 0 6px var(--good)} .s-IDLE,.s-DEGRADED{background:var(--warn);box-shadow:0 0 6px var(--warn)}
+  .s-NO_DATA,.s-STALE_FEED,.s-down{background:var(--crit);box-shadow:0 0 6px var(--crit)} .s-UNKNOWN{background:var(--mut);box-shadow:0 0 6px var(--mut)}
+  .hl .meta{margin-left:auto;color:var(--mut);font-size:11px;text-align:right;line-height:1.4}
+  /* anomalies */
+  #anomalies{max-height:240px;overflow-y:auto;padding-right:4px}
+  .anom{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+  .anom:last-child{border:0}
+  .sev{font-size:10px;font-weight:700;padding:3px 7px;border-radius:5px;white-space:nowrap}
+  .INFO{background:#1f2937;color:#9cc} .WARN{background:#3a2f10;color:var(--warn)} .CRITICAL{background:#3a1514;color:var(--crit)}
+  .anom .t{font-weight:600;font-size:12px} .anom .a{color:var(--mut);font-size:11px;margin-top:2px}
+  /* demographics bars */
+  .dbar{display:grid;grid-template-columns:64px 1fr 38px;gap:8px;align-items:center;margin-bottom:6px;font-size:12px}
+  .dbar .track{height:14px;background:var(--card2);border-radius:4px;overflow:hidden}
+  .dbar .fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:4px;transition:width .5s}
+  .muted{color:var(--mut)} .err{color:var(--crit)} .good{color:var(--good)}
+  footer{color:var(--mut);font-size:11px;padding:16px 24px;text-align:center}
+  /* skeleton */
+  .skel{height:54px;border-radius:8px;background:linear-gradient(90deg,#161b22,#1d242f,#161b22);
+    background-size:200% 100%;animation:sh 1.2s infinite}
+  @keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🛍️ StoreSense AI Dashboard</h1>
+  <span class="tag">Retail Intelligence</span>
+  <select id="storeSel" title="Select store"></select>
+  <span class="live"><span class="dot" id="dot"></span><span id="status">connecting…</span></span>
+</header>
+
+<div class="wrap">
+  <!-- Executive Summary -->
+  <div class="card exec" id="execCard">
+    <h2>Executive Summary <span class="pill" id="execDate">—</span></h2>
+    <div id="exec"><div class="skel"></div></div>
+  </div>
+
+  <!-- KPI row -->
+  <div class="grid kpis mt" id="kpis"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+
+  <!-- Funnel | Queue | Conversion -->
+  <div class="grid r3 mt">
+    <div class="card"><h2>Conversion Funnel <span class="pill" id="fdate"></span></h2><div id="funnel"><div class="skel"></div></div></div>
+    <div class="card"><h2>Queue Analytics</h2><div id="queue"><div class="skel"></div></div></div>
+    <div class="card"><h2>Conversion Trend</h2><div id="conv"><div class="skel"></div></div></div>
+  </div>
+
+  <!-- Heatmap | Zone Opportunity -->
+  <div class="grid r2 mt">
+    <div class="card"><h2>Store Heatmap — Zone Attention</h2><div class="heat" id="heat"></div>
+      <div class="legend"><span>low</span><i></i><span>high attention</span></div></div>
+    <div class="card"><h2>Zone Opportunity Analysis</h2><div id="oppo"><div class="skel"></div></div></div>
+  </div>
+
+  <!-- Event Stream | Feed Health | Cameras -->
+  <div class="grid r3b mt">
+    <div class="card"><h2>Live Event Stream <span class="pill" id="eventCountBadge">0 events</span><span class="pill">real ingested events</span></h2><div class="stream" id="stream"></div></div>
+    <div class="card"><h2>Feed Health</h2><div id="health"></div></div>
+    <div class="card"><h2>Camera Health <span class="pill" id="camOnlineBadge">0 online</span></h2><div id="cameras"></div></div>
+  </div>
+
+  <!-- Demographics | Staff & Re-entry | Anomalies -->
+  <div class="grid r3b mt">
+    <div class="card"><h2>Visitor Demographics</h2><div id="demo"></div></div>
+    <div class="card"><h2>Staff Filtering & Re-entry</h2><div id="staff"></div></div>
+    <div class="card"><h2>Active Anomalies <span class="pill" id="anomalyCountBadge">0 active</span></h2><div id="anomalies"></div></div>
+  </div>
+</div>
+<footer>North Star = offline conversion rate · auto-refresh every 2s · every panel polls the live API — proving pipeline → API → dashboard are connected. Panels without a telemetry source show their state honestly rather than fabricating values.</footer>
+
+<script>
+const params = new URLSearchParams(location.search);
+let STORE = params.get("store") || "ST1008";
+const $ = id => document.getElementById(id);
+const pct = x => (x*100).toFixed(1) + "%";
+const inr = x => "₹" + Math.round(x||0).toLocaleString("en-IN");
+const hhmmss = iso => iso ? new Date(iso).toLocaleTimeString() : "—";
+// heat: green (low) -> red (high attention)
+const heatColor = i => `hsl(${120-(Math.max(0,Math.min(100,i))/100)*120} 65% ${26+i*0.12}%)`;
+
+async function jget(path){
+  const r = await fetch(path,{cache:"no-store"});
+  if(!r.ok) throw new Error(path+" -> "+r.status);
+  return r.json();
+}
+async function panel(path, render){
+  try{ render(await jget(path)); return true; }
+  catch(e){ return false; }
+}
+
+// store selector
+(async()=>{
+  try{
+    const root = await jget("/");
+    const sel = $("storeSel");
+    (root.stores||[STORE]).forEach(s=>{
+      const o=document.createElement("option"); o.value=s; o.textContent="Store "+s;
+      if(s===STORE) o.selected=true; sel.appendChild(o);
+    });
+    sel.onchange = e=>{ STORE=e.target.value; tick(); };
+  }catch(e){ $("storeSel").innerHTML = `<option>Store ${STORE}</option>`; }
+})();
+
+async function tick(){
+  const S = `/stores/${STORE}`;
+  const results = await Promise.allSettled([
+    // Executive summary — composed ONLY from real metrics + anomalies (no hallucination)
+    (async()=>{
+      const [m,a] = await Promise.all([jget(S+"/metrics"), jget(S+"/anomalies").catch(()=>({anomalies:[]}))]);
+      const dead = a.anomalies.filter(x=>x.type==="DEAD_ZONE").length;
+      const anoms = a.anomalies.filter(x=>x.severity!=="INFO").length;
+      $("execDate").textContent = m.date;
+      $("exec").innerHTML = `<div class="row">
+        ${[["Visitors",m.unique_visitors],["Buyers",m.converted_visitors],["Revenue",inr(m.total_gmv_inr)],
+           ["Conversion",pct(m.conversion_rate)],["Queue Abandon",pct(m.queue.abandonment_rate)],
+           ["Dead Zones",dead],["Active Anomalies",anoms]]
+          .map(([k,n])=>`<div class="s"><div class="n">${n}</div><div class="k">${k}</div></div>`).join("")}
+        </div>
+        <div class="line">Store <b>${STORE}</b>: <b>${m.unique_visitors}</b> visitors today,
+        <b>${m.converted_visitors}</b> bought (<b>${pct(m.conversion_rate)}</b> conversion) on
+        <b>${inr(m.total_gmv_inr)}</b> GMV across ${m.total_baskets} baskets.
+        Queue abandonment <b>${pct(m.queue.abandonment_rate)}</b> (avg wait ${m.queue.avg_wait_s}s).
+        <b>${dead}</b> dead-zone alert(s), <b>${anoms}</b> active anomaly(ies).
+        <span class="muted">Computed live from store metrics — not an external model.</span></div>`;
+      return true;
+    })(),
+    panel(S+"/metrics", m=>{
+      $("kpis").innerHTML = [
+        ["Unique Visitors", m.unique_visitors, m.is_open?"store open":"store closed"],
+        ["Conversion Rate", pct(m.conversion_rate), m.converted_visitors+" / "+m.unique_visitors+" bought"],
+        ["Baskets (GMV)", m.total_baskets, inr(m.total_gmv_inr)],
+        ["Avg Queue Wait", m.queue.avg_wait_s+"s", "p90 "+m.queue.p90_wait_s+"s"],
+        ["Data Confidence", m.data_confidence?"high":"low", m.demographics.sample_size+" sampled"],
+      ].map(([l,v,s])=>`<div class="card kpi"><div class="v">${v}</div><div class="l">${l}</div><div class="sub">${s}</div></div>`).join("");
+    }),
+    panel(S+"/funnel", f=>{
+      $("fdate").textContent = f.date;
+      const top = f.stages[0].sessions || 1;
+      $("funnel").innerHTML = f.stages.map(s=>`<div class="stage"><span class="name">${s.stage}</span>
+        <div class="bar" style="width:${Math.max(6,(s.sessions/top)*100)}%">${s.sessions}</div>
+        <span class="drop">${s.drop_off_pct>0?("−"+s.drop_off_pct+"%"):""}</span></div>`).join("");
+    }),
+    panel(S+"/queue", r=>{
+      const q=r.queue;
+      $("queue").innerHTML = `<div class="tiles">
+        ${[["Queue Depth",q.current_queue_depth],["Avg Wait",q.avg_wait_s+"s"],
+           ["Abandonment",pct(q.abandonment_rate)],["Avg Position",q.avg_queue_position]]
+          .map(([k,n])=>`<div class="tile"><div class="n">${n}</div><div class="k">${k}</div></div>`).join("")}
+        </div>
+        <div class="na" style="margin-top:9px">Completed ${q.completed} · Abandoned ${q.abandoned} · 30-min trend: insufficient historical data (single-day dataset)</div>`;
+    }),
+    panel(S+"/metrics", m=>{
+      $("conv").innerHTML = `<div style="font-size:30px;font-weight:700">${pct(m.conversion_rate)}</div>
+        <div class="muted" style="font-size:12px">${m.converted_visitors} of ${m.unique_visitors} visitors today</div>
+        <div class="tiles" style="margin-top:11px">
+          <div class="tile"><div class="n na" style="font-style:normal">7-day avg</div><div class="k">Insufficient historical data</div></div>
+          <div class="tile"><div class="n na" style="font-style:normal">Δ vs avg</div><div class="k">Needs ≥2 days of events</div></div>
+        </div>`;
+    }),
+    panel(S+"/heatmap", h=>{
+      const maxIntensity = h.cells.length ? Math.max(...h.cells.map(c=>c.intensity)) : 0;
+      $("heat").innerHTML = h.cells.map(c=>{
+        const isHot = maxIntensity > 0 && c.intensity === maxIntensity;
+        return `<div class="zone" style="background:${heatColor(c.intensity)}">
+        <div class="z">${c.zone_name||c.zone_id}${isHot ? ' <span class="hot-badge">HOT</span>' : ''}</div>
+        <div class="d">${c.visits} visits · ${c.avg_dwell_s}s dwell · heat ${c.intensity.toFixed(0)}</div></div>`;
+      }).join("")
+        || '<span class="muted">no zone data</span>';
+    }),
+    panel(S+"/heatmap", h=>{
+      // Zone opportunity: high dwell relative to traffic = attention without footfall.
+      // (Per-zone PURCHASE is not tracked, so we flag attention/traffic, labeled honestly.)
+      const cells=[...h.cells];
+      const maxV=Math.max(1,...cells.map(c=>c.visits));
+      const scored=cells.map(c=>({...c,score:c.avg_dwell_s*(1-c.visits/maxV)}))
+                        .sort((a,b)=>b.score-a.score).slice(0,5);
+      $("oppo").innerHTML = scored.map(c=>{
+        const flag = c.avg_dwell_s>60 && c.visits<maxV*0.5;
+        return `<div class="orow"><div><div class="z">${c.zone_name||c.zone_id}</div>
+          <div class="d">${c.visits} visits · ${c.avg_dwell_s}s dwell · heat ${c.intensity.toFixed(0)}</div></div>
+          ${flag?'<span class="badge">HIGH DWELL · LOW TRAFFIC</span>':'<span class="d" style="align-self:center">—</span>'}</div>`;
+      }).join("") + '<div class="na" style="margin-top:8px">Opportunity = sustained attention with low footfall. Per-zone purchase attribution not tracked.</div>';
+    }),
+    panel(S+"/events/recent?limit=40", r=>{
+      const badge = $("eventCountBadge");
+      if(badge) badge.textContent = `${r.events.length} events`;
+      $("stream").innerHTML = r.events.length ? 
+        `<div class="stream-header"><span class="ts-col">Time</span><span class="lb-col">Event Description</span><span class="cam-col">Camera</span></div>` +
+        r.events.map(e=>`<div class="ev ${e.severity}">
+        <span class="ts-val">${hhmmss(e.ts)}</span><span class="lb-val">${e.label}</span>
+        <span class="cam-val">${e.camera_id||"—"}</span></div>`).join("")
+        : '<span class="muted">no events ingested yet</span>';
+    }),
+    panel("/health", hp=>{
+      const st = s=>`<span class="sdot s-${s}"></span>`;
+      const here = hp.stores.find(s=>s.store_id===STORE);
+      $("health").innerHTML =
+        `<div class="hl">${st(hp.database==='up'?'up':'down')} Database <span class="meta">${hp.database}</span></div>
+         <div class="hl">${st(hp.status==='ok'?'HEALTHY':'DEGRADED')} Service status <span class="meta">${hp.status==='ok'?'HEALTHY':'DEGRADED'}</span></div>` +
+        (here?`<div class="hl">${st(here.stale_feed?'STALE_FEED':'HEALTHY')} Feed (${STORE})
+           <span class="meta">last ${hhmmss(here.last_event_at)}<br/>lag ${here.lag_seconds!=null?Math.round(here.lag_seconds)+'s':'—'} ${here.stale_feed?'<span class="err">STALE_FEED</span>':''}</span></div>`:'') ;
+    }),
+    panel(S+"/cameras", c=>{
+      const onlineCount = c.cameras.filter(cam=>cam.status==='ONLINE' || cam.status==='HEALTHY' || cam.status==='up').length;
+      const badge = $("camOnlineBadge");
+      if(badge) badge.textContent = `${onlineCount}/${c.cameras.length} online`;
+      $("cameras").innerHTML = (c.cameras.length? c.cameras.map(cam=>`<div class="hl">
+          <span class="sdot s-${cam.status}"></span>${cam.camera_id} <span class="muted">${cam.role||''}</span>
+          <span class="meta">${cam.event_count} events · last ${hhmmss(cam.last_event_at)}<br/>
+          FPS ${cam.fps==null?'<span class="na">telemetry not enabled</span>':cam.fps}</span></div>`).join("")
+        : '<span class="muted">no cameras</span>');
+    }),
+    panel(S+"/demographics", d=>{
+      const D=d.demographics;
+      const bars=(obj)=>{const max=Math.max(1,...Object.values(obj));
+        return Object.entries(obj).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="dbar">
+          <span class="muted">${k}</span><div class="track"><div class="fill" style="width:${(v/max)*100}%"></div></div>
+          <span>${v}</span></div>`).join("");};
+      $("demo").innerHTML = (D.sample_size?
+        `<div class="muted" style="font-size:11px;margin-bottom:6px">Gender</div>${bars(D.gender_distribution)}
+         <div class="muted" style="font-size:11px;margin:10px 0 6px">Age bucket</div>${bars(D.age_bucket_distribution)}
+         <div class="na" style="margin-top:8px">Sample ${D.sample_size} · face hidden ${pct(D.face_hidden_pct)}</div>`
+        : '<span class="muted">no demographic samples</span>');
+    }),
+    panel(S+"/metrics", m=>{
+      const sf=m.staff_filter, re=m.reentry;
+      $("staff").innerHTML = `<div class="tiles">
+        ${[["Customer Events",sf.customer_events],["Staff Events",sf.staff_events],
+           ["Staff Excluded",pct(sf.staff_exclusion_rate)],["Returning",re.returning_visitors]]
+          .map(([k,n])=>`<div class="tile"><div class="n">${n}</div><div class="k">${k}</div></div>`).join("")}
+        </div>
+        <div class="na" style="margin-top:9px">Re-entries ${re.re_entries} · re-entry rate ${pct(re.re_entry_rate)} ·
+        staff movement excluded from all customer metrics.</div>`;
+    }),
+    panel(S+"/anomalies", a=>{
+      const badge = $("anomalyCountBadge");
+      const activeCount = a.anomalies.filter(x=>x.severity!=="INFO").length;
+      if(badge) {
+        badge.textContent = `${activeCount} active`;
+        if (activeCount > 0) {
+          badge.style.background = 'var(--crit)';
+          badge.style.color = '#fff';
+        } else {
+          badge.style.background = '#1f2937';
+          badge.style.color = 'var(--mut)';
+        }
+      }
+      $("anomalies").innerHTML = a.anomalies.length ? a.anomalies.map(x=>`<div class="anom">
+        <span class="sev ${x.severity}">${x.severity}</span>
+        <div><div class="t">${x.type}${x.zone_id?(" · "+x.zone_id):""}</div>
+        <div class="a">${x.detail}<br/>↳ ${x.suggested_action}</div></div></div>`).join("")
+        : '<span class="muted">no active anomalies</span>';
+    }),
+  ]);
+  const ok = results.filter(r=>r.value || r.status==="fulfilled" && r.value!==false).length;
+  const total = results.length;
+  const dot=$("dot"), status=$("status");
+  if(ok===total){ status.textContent="live · "+new Date().toLocaleTimeString(); dot.style.background="var(--good)"; }
+  else if(ok===0){ status.textContent="API unreachable — retrying"; dot.style.background="var(--crit)"; }
+  else { status.textContent=`partial (${ok}/${total}) · `+new Date().toLocaleTimeString(); dot.style.background="var(--warn)"; }
+}
+tick(); setInterval(tick, 2000);
+</script>
+</body>
+</html>

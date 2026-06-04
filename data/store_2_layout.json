@@ -1,0 +1,69 @@
+{
+  "_comment": "Store 2 (ST2042) — larger format with a back-of-house (BOH) region and perimeter wall units. No POS export exists for this store, so conversion is unavailable and the seed generates a POS-independent synthetic day (clearly labelled). Two entry cameras cover the doorway (entry 1 / entry 2) — Re-ID dedups a crossing seen in both. 960x1080 @ 25fps feeds.",
+  "store_id": "ST2042",
+  "store_code": "ST2042",
+  "store_name": "Store 2 — Phoenix Mall",
+  "timezone": "Asia/Kolkata",
+  "open_hours": {"open": "11:00", "close": "22:00"},
+  "store_code_aliases": ["store_2042"],
+  "frame_layout": "full",
+  "cameras": [
+    {
+      "camera_id": "S2_ENTRY1", "source": "entry 1.mp4", "role": "entry",
+      "fps": 25, "width": 960, "height": 1080,
+      "entry_threshold": {"axis": "y", "value": 0.5, "inside_above": true},
+      "overlaps_with": ["S2_ENTRY2"],
+      "timestamp_overlay": {"present": false},
+      "zones": [
+        {"zone_id": "S2_ENTRY", "zone_name": "Entrance", "zone_type": "ENTRY", "is_revenue_zone": false, "polygon": [[0.20, 0.40], [0.80, 0.40], [0.80, 0.95], [0.20, 0.95]]}
+      ]
+    },
+    {
+      "camera_id": "S2_ENTRY2", "source": "entry 2.mp4", "role": "entry",
+      "fps": 25, "width": 960, "height": 1080,
+      "entry_threshold": {"axis": "y", "value": 0.5, "inside_above": true},
+      "overlaps_with": ["S2_ENTRY1"],
+      "timestamp_overlay": {"present": false},
+      "zones": [
+        {"zone_id": "S2_ENTRY", "zone_name": "Entrance", "zone_type": "ENTRY", "is_revenue_zone": false, "polygon": [[0.20, 0.40], [0.80, 0.40], [0.80, 0.95], [0.20, 0.95]]}
+      ]
+    },
+    {
+      "camera_id": "S2_ZONE", "source": "zone.mp4", "role": "zone",
+      "fps": 25, "width": 960, "height": 1080,
+      "timestamp_overlay": {"present": false},
+      "zones": [
+        {"zone_id": "S2_WALL_01", "zone_name": "Wall Unit 1", "zone_type": "SHELF", "is_revenue_zone": true, "polygon": [[0.02, 0.05], [0.14, 0.05], [0.14, 0.30], [0.02, 0.30]]},
+        {"zone_id": "S2_WALL_02", "zone_name": "Wall Unit 2", "zone_type": "SHELF", "is_revenue_zone": true, "polygon": [[0.14, 0.05], [0.26, 0.05], [0.26, 0.30], [0.14, 0.30]]},
+        {"zone_id": "S2_WALL_03", "zone_name": "Wall Unit 3", "zone_type": "SHELF", "is_revenue_zone": true, "polygon": [[0.26, 0.05], [0.38, 0.05], [0.38, 0.30], [0.26, 0.30]]},
+        {"zone_id": "S2_WALL_04", "zone_name": "Wall Unit 4", "zone_type": "SHELF", "is_revenue_zone": true, "polygon": [[0.62, 0.05], [0.74, 0.05], [0.74, 0.30], [0.62, 0.30]]},
+        {"zone_id": "S2_WALL_05", "zone_name": "Wall Unit 5", "zone_type": "SHELF", "is_revenue_zone": true, "polygon": [[0.74, 0.05], [0.86, 0.05], [0.86, 0.30], [0.74, 0.30]]},
+        {"zone_id": "S2_WALL_06", "zone_name": "Wall Unit 6", "zone_type": "SHELF", "is_revenue_zone": true, "polygon": [[0.86, 0.05], [0.98, 0.05], [0.98, 0.30], [0.86, 0.30]]},
+        {"zone_id": "S2_WALL_07", "zone_name": "Wall Unit 7", "zone_type": "SHELF", "is_revenue_zone": true, "polygon": [[0.02, 0.30], [0.12, 0.30], [0.12, 0.60], [0.02, 0.60]]},
+        {"zone_id": "S2_WALL_08", "zone_name": "Wall Unit 8", "zone_type": "SHELF", "is_revenue_zone": true, "polygon": [[0.02, 0.60], [0.12, 0.60], [0.12, 0.90], [0.02, 0.90]]},
+        {"zone_id": "S2_WALL_09", "zone_name": "Wall Unit 9", "zone_type": "SHELF", "is_revenue_zone": true, "polygon": [[0.88, 0.30], [0.98, 0.30], [0.98, 0.60], [0.88, 0.60]]},
+        {"zone_id": "S2_WALL_10", "zone_name": "Wall Unit 10", "zone_type": "SHELF", "is_revenue_zone": true, "polygon": [[0.88, 0.60], [0.98, 0.60], [0.98, 0.90], [0.88, 0.90]]},
+        {"zone_id": "S2_WALL_11", "zone_name": "Wall Unit 11", "zone_type": "SHELF", "is_revenue_zone": true, "polygon": [[0.20, 0.88], [0.34, 0.88], [0.34, 0.98], [0.20, 0.98]]},
+        {"zone_id": "S2_WALL_12", "zone_name": "Wall Unit 12", "zone_type": "SHELF", "is_revenue_zone": true, "polygon": [[0.66, 0.88], [0.80, 0.88], [0.80, 0.98], [0.66, 0.98]]},
+        {"zone_id": "S2_WALL_13", "zone_name": "Wall Unit 13", "zone_type": "SHELF", "is_revenue_zone": true, "polygon": [[0.38, 0.05], [0.50, 0.05], [0.50, 0.20], [0.38, 0.20]]},
+        {"zone_id": "S2_ISLAND_1", "zone_name": "Makeup Island 1", "zone_type": "BROWSE", "is_revenue_zone": true, "polygon": [[0.55, 0.45], [0.75, 0.45], [0.75, 0.62], [0.55, 0.62]]},
+        {"zone_id": "S2_ISLAND_2", "zone_name": "Makeup Island 2", "zone_type": "BROWSE", "is_revenue_zone": true, "polygon": [[0.55, 0.64], [0.75, 0.64], [0.75, 0.82], [0.55, 0.82]]},
+        {"zone_id": "S2_FOH_AISLE", "zone_name": "Front-of-House Aisle", "zone_type": "BROWSE", "is_revenue_zone": false, "polygon": [[0.30, 0.40], [0.52, 0.40], [0.52, 0.85], [0.30, 0.85]]}
+      ]
+    },
+    {
+      "camera_id": "S2_BILLING", "source": "billing_area.mp4", "role": "billing",
+      "fps": 25, "width": 960, "height": 1080,
+      "timestamp_overlay": {"present": false},
+      "zones": [
+        {"zone_id": "S2_BILLING", "zone_name": "Cash Counter Queue", "zone_type": "BILLING", "is_revenue_zone": true, "is_billing": true, "polygon": [[0.25, 0.30], [0.75, 0.30], [0.75, 0.85], [0.25, 0.85]]},
+        {"zone_id": "S2_BOH", "zone_name": "Back of House", "zone_type": "BOH", "is_revenue_zone": false, "exclude_from_metrics": true, "staff_only": true, "polygon": [[0.0, 0.0], [1.0, 0.0], [1.0, 0.25], [0.0, 0.25]]}
+      ]
+    }
+  ],
+  "staff": {
+    "expected_headcount": 6,
+    "uniform_hsv_ranges": [[[0, 0, 0], [180, 255, 60]]]
+  },
+  "brand_to_zone": {}
+}

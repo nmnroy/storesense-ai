@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# Test / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+coverage.xml
+
+# Local DB
+*.db
+store_intel.db
+
+# Model weights (downloaded on demand)
+*.pt
+
+# Pipeline output (regenerated from clips) — the committed seed_events_*.jsonl
+# and *_identity_map.jsonl are the runnable demo inputs and ARE tracked.
+data/events.jsonl
+data/events_ST*.jsonl
+data/events_store*.jsonl
+
+# Raw dataset — large, licensed for challenge use only, never commit
+resources/
+*.mp4
+*.mov
+*.avi
+*.mkv
+
+# Images — CCTV reference frames / floor plan are not needed to run the system
+# (zones come from store_layout.json polygons). Keep real footage frames private.
+data/reference_frames/
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.bmp
+*.webp
+
+# Env / OS
+.env
+.DS_Store

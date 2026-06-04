@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+htmlcov/
+*.db
+data/reference_frames/
+data/events.jsonl
+.git/
+.github/
+resources/
+*.mp4

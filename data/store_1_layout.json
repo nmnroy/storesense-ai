@@ -1,0 +1,87 @@
+{
+  "_comment": "Store 1 (Brigade Road, ST1008) — the store the real POS CSV belongs to. Single open F.O.H. Cameras named by role in the source filename. Polygons are normalised [0,1] in each camera's own frame and are approximate (calibration against a real frame is a documented follow-up; the API/seed layer does not depend on exact polygons, only on the zone catalogue + types).",
+  "store_id": "ST1008",
+  "store_code": "ST1008",
+  "store_name": "Store 1 — Brigade Road",
+  "timezone": "Asia/Kolkata",
+  "open_hours": {"open": "11:00", "close": "22:00"},
+  "store_code_aliases": ["store_1008"],
+  "frame_layout": "full",
+  "cameras": [
+    {
+      "camera_id": "S1_CAM3_ENTRY", "source": "CAM 3 - entry.mp4", "role": "entry",
+      "fps": 30, "width": 1920, "height": 1080,
+      "entry_threshold": {"axis": "y", "value": 0.45, "inside_above": true},
+      "timestamp_overlay": {"present": true},
+      "zones": [
+        {"zone_id": "S1_ENTRY", "zone_name": "Entrance", "zone_type": "ENTRY", "is_revenue_zone": false, "polygon": [[0.30, 0.40], [0.70, 0.40], [0.70, 0.90], [0.30, 0.90]]},
+        {"zone_id": "S1_MALL_OUTSIDE", "zone_name": "Outside / Mall", "zone_type": "EXCLUDED", "is_revenue_zone": false, "exclude_from_metrics": true, "polygon": [[0.0, 0.0], [1.0, 0.0], [1.0, 0.40], [0.0, 0.40]]}
+      ]
+    },
+    {
+      "camera_id": "S1_CAM1_ZONE", "source": "CAM 1 - zone.mp4", "role": "zone",
+      "fps": 30, "width": 1920, "height": 1080,
+      "timestamp_overlay": {"present": true},
+      "zones": [
+        {"zone_id": "S1_SALM", "zone_name": "Salm Shelf", "zone_type": "SHELF", "is_revenue_zone": true, "polygon": [[0.02, 0.10], [0.18, 0.10], [0.18, 0.50], [0.02, 0.50]]},
+        {"zone_id": "S1_TFS", "zone_name": "TFS Shelf", "zone_type": "SHELF", "is_revenue_zone": true, "polygon": [[0.18, 0.10], [0.34, 0.10], [0.34, 0.50], [0.18, 0.50]]},
+        {"zone_id": "S1_MINIMALIS", "zone_name": "Minimalist Shelf", "zone_type": "SHELF", "is_revenue_zone": true, "polygon": [[0.34, 0.10], [0.50, 0.10], [0.50, 0.50], [0.34, 0.50]]},
+        {"zone_id": "S1_AQUALOGI", "zone_name": "Aqualogica Shelf", "zone_type": "SHELF", "is_revenue_zone": true, "polygon": [[0.50, 0.10], [0.66, 0.10], [0.66, 0.50], [0.50, 0.50]]},
+        {"zone_id": "S1_FOXTAL", "zone_name": "Foxtale Shelf", "zone_type": "SHELF", "is_revenue_zone": true, "polygon": [[0.66, 0.10], [0.82, 0.10], [0.82, 0.50], [0.66, 0.50]]},
+        {"zone_id": "S1_JC", "zone_name": "Juicy Chemistry Shelf", "zone_type": "SHELF", "is_revenue_zone": true, "polygon": [[0.82, 0.10], [0.98, 0.10], [0.98, 0.50], [0.82, 0.50]]},
+        {"zone_id": "S1_FOH_AISLE", "zone_name": "Front-of-House Aisle", "zone_type": "BROWSE", "is_revenue_zone": false, "polygon": [[0.02, 0.50], [0.98, 0.50], [0.98, 0.95], [0.02, 0.95]]}
+      ]
+    },
+    {
+      "camera_id": "S1_CAM2_ZONE", "source": "CAM 2 - zone.mp4", "role": "zone",
+      "fps": 30, "width": 1920, "height": 1080,
+      "timestamp_overlay": {"present": true},
+      "zones": [
+        {"zone_id": "S1_FRAGRANCE_NAIL", "zone_name": "Fragrance & Nail Unit", "zone_type": "SHELF", "is_revenue_zone": true, "polygon": [[0.30, 0.30], [0.45, 0.30], [0.45, 0.60], [0.30, 0.60]]},
+        {"zone_id": "S1_MAKEUP_1", "zone_name": "Makeup Unit 1", "zone_type": "BROWSE", "is_revenue_zone": true, "polygon": [[0.45, 0.30], [0.65, 0.30], [0.65, 0.55], [0.45, 0.55]]},
+        {"zone_id": "S1_MAKEUP_2", "zone_name": "Makeup Unit 2", "zone_type": "BROWSE", "is_revenue_zone": true, "polygon": [[0.45, 0.55], [0.65, 0.55], [0.65, 0.80], [0.45, 0.80]]},
+        {"zone_id": "S1_FAC", "zone_name": "Faces Canada Shelf", "zone_type": "SHELF", "is_revenue_zone": true, "polygon": [[0.05, 0.80], [0.23, 0.80], [0.23, 0.98], [0.05, 0.98]]},
+        {"zone_id": "S1_MARS_NYBAE", "zone_name": "Mars + NY Bae Shelf", "zone_type": "SHELF", "is_revenue_zone": true, "polygon": [[0.23, 0.80], [0.41, 0.80], [0.41, 0.98], [0.23, 0.98]]},
+        {"zone_id": "S1_MENS", "zone_name": "Men's Grooming Shelf", "zone_type": "SHELF", "is_revenue_zone": true, "polygon": [[0.41, 0.80], [0.59, 0.80], [0.59, 0.98], [0.41, 0.98]]},
+        {"zone_id": "S1_LOREAL", "zone_name": "L'Oreal Shelf", "zone_type": "SHELF", "is_revenue_zone": true, "polygon": [[0.59, 0.80], [0.77, 0.80], [0.77, 0.98], [0.59, 0.98]]},
+        {"zone_id": "S1_BEAUT", "zone_name": "Beauty Bestsellers Shelf", "zone_type": "SHELF", "is_revenue_zone": true, "polygon": [[0.77, 0.80], [0.95, 0.80], [0.95, 0.98], [0.77, 0.98]]}
+      ]
+    },
+    {
+      "camera_id": "S1_CAM5_BILLING", "source": "CAM 5 - billing.mp4", "role": "billing",
+      "fps": 25, "width": 1920, "height": 1080,
+      "timestamp_overlay": {"present": true},
+      "zones": [
+        {"zone_id": "S1_BILLING", "zone_name": "Cash Counter Queue", "zone_type": "BILLING", "is_revenue_zone": true, "is_billing": true, "polygon": [[0.30, 0.30], [0.70, 0.30], [0.70, 0.80], [0.30, 0.80]]}
+      ]
+    }
+  ],
+  "staff": {
+    "expected_headcount": 5,
+    "uniform_hsv_ranges": [[[0, 0, 0], [180, 255, 60]]]
+  },
+  "brand_to_zone": {
+    "Faces Canada": "S1_FAC",
+    "Maybelline": "S1_MAKEUP_1",
+    "Lakme": "S1_MAKEUP_2",
+    "Swiss Beauty": "S1_MAKEUP_2",
+    "NY Bae": "S1_MARS_NYBAE",
+    "Foxtale": "S1_FOXTAL",
+    "COSRX": "S1_MINIMALIS",
+    "Beauty of Joseon": "S1_MINIMALIS",
+    "Round Lab": "S1_AQUALOGI",
+    "DERMDOC": "S1_AQUALOGI",
+    "Neutrogena": "S1_AQUALOGI",
+    "Good Vibes": "S1_BEAUT",
+    "Garnier": "S1_BEAUT",
+    "Lotus Herbals": "S1_BEAUT",
+    "Bare Anatomy": "S1_SALM",
+    "Juicy Chemistry": "S1_JC",
+    "Alps Goodness": "S1_TFS",
+    "Carmesi": "S1_FRAGRANCE_NAIL",
+    "Renee": "S1_LOREAL",
+    "GUBB": "S1_MENS",
+    "CUFFS N LASHES": "S1_MAKEUP_1",
+    "Purplle": "S1_FRAGRANCE_NAIL"
+  }
+}

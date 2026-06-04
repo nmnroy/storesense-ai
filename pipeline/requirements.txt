@@ -1,0 +1,17 @@
+# ── Detection pipeline (pipeline/) — heavy CV stack, kept separate from the API.
+ultralytics==8.3.55       # YOLOv8 detection + built-in ByteTrack tracker
+opencv-python-headless==4.10.0.84
+numpy==1.26.4
+scipy==1.14.1             # Hungarian matching for cross-camera Re-ID
+torch==2.5.1              # backs YOLO + OSNet embeddings
+torchvision==0.20.1
+easyocr==1.7.2            # reads the burned-in timestamp overlay
+requests==2.32.3          # posts event batches to the Intelligence API
+pyyaml==6.0.2
+# Per-track age/gender for the prescribed schema. The pipeline lazy-imports these
+# and falls back to a labelled deterministic heuristic if absent, so they are
+# safe to omit on a CPU-only / offline build.
+onnxruntime==1.19.2
+insightface==0.7.3
+# Optional VLM tie-breaker for ambiguous staff/zone calls (Part D).
+# anthropic==0.42.0

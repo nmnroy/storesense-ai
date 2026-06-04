@@ -1,0 +1,8 @@
+{
+  "_comment": "Registry of stores the system serves. The first entry is the default store used by the bare /metrics-style alias routes. store_code_aliases lists raw store codes that appear in upstream events and must canonicalise to store_id (e.g. the sample schema's 'store_1076' form).",
+  "default_store_id": "ST1008",
+  "stores": [
+    {"store_id": "ST1008", "layout": "store_1_layout.json", "label": "Store 1 — Brigade Road", "has_pos": true, "store_code_aliases": ["store_1008"]},
+    {"store_id": "ST2042", "layout": "store_2_layout.json", "label": "Store 2 — Phoenix Mall", "has_pos": false, "store_code_aliases": ["store_2042"]}
+  ]
+}

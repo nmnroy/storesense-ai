@@ -1,0 +1,49 @@
+# `docker compose up` brings up the whole system with ZERO manual steps:
+#   db (Postgres) -> api (FastAPI) -> loader (seeds POS + replays the event
+#   stream through the live ingest API). After it settles:
+#     * API        http://localhost:8000
+#     * Dashboard  http://localhost:8000/dashboard   (live, auto-refreshing)
+#     * Docs       http://localhost:8000/docs
+#
+# The detection pipeline (Dockerfile.pipeline) is intentionally separate so this
+# command never needs the heavy CV stack — see README > "Run detection".
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: store
+      POSTGRES_PASSWORD: store
+      POSTGRES_DB: store_intel
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U store -d store_intel"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: { context: ., dockerfile: Dockerfile }
+    environment:
+      DATABASE_URL: postgresql+asyncpg://store:store@db:5432/store_intel
+      TODAY_ANCHOR: latest_event
+      LOG_LEVEL: INFO
+    depends_on:
+      db: { condition: service_healthy }
+    ports:
+      - "8000:8000"
+
+  # One-shot: load POS baskets into the DB and replay the event stream through
+  # the real POST /events/ingest API. Exits 0 when done. Idempotent.
+  loader:
+    build: { context: ., dockerfile: Dockerfile }
+    environment:
+      DATABASE_URL: postgresql+asyncpg://store:store@db:5432/store_intel
+      API_URL: http://api:8000
+    depends_on:
+      api: { condition: service_healthy }
+    command: ["python", "scripts/seed.py", "--api", "http://api:8000"]
+    restart: "no"
+
+volumes:
+  pgdata:

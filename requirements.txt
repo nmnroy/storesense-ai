@@ -1,0 +1,14 @@
+# ── Intelligence API (app/) — intentionally light so the API image never
+#    needs torch/opencv. The CV pipeline has its own pipeline/requirements.txt.
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+pydantic==2.10.4
+pydantic-settings==2.7.0
+SQLAlchemy==2.0.36
+asyncpg==0.30.0          # PostgreSQL driver (production)
+aiosqlite==0.20.0        # SQLite driver (tests / zero-dependency local run)
+greenlet==3.1.1
+python-json-logger==3.2.1
+httpx==0.28.1
+python-dateutil==2.9.0.post0
+rich==13.9.4             # terminal live dashboard (Part E)
